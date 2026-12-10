@@ -38,9 +38,17 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
   crossOriginEmbedderPolicy: false,
 }));
-const origins = new Set([config.FRONTEND_ORIGIN, "http://localhost:3000", "http://127.0.0.1:3000"]);
+const origins = new Set([
+  config.FRONTEND_ORIGIN.replace(/\/+$/, ""),
+  ...config.CORS_EXTRA_ORIGINS,
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+]);
+// Vercel domains of this project only: production ("chitchain.vercel.app") and preview/deployment hosts
+// ("chitchain-<deployment>-<team>.vercel.app"). CORS alone grants nothing (wallet-signed bearer still required).
+const vercelProjectOrigin = /^https:\/\/chitchain(-[a-z0-9-]+)?\.vercel\.app$/;
 app.use(cors({
-  origin: (origin, cb) => cb(null, !origin || origins.has(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)),
+  origin: (origin, cb) => cb(null, !origin || origins.has(origin) || vercelProjectOrigin.test(origin) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)),
 }));
 app.use(express.json({ limit: "64kb" }));
 // App-wide per-IP limit in front of every route (express-rate-limit; `trust proxy` above makes req.ip the client IP).

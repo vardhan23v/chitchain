@@ -303,7 +303,7 @@ DEPLOYER_PRIVATE_KEY=  KEEPER_PRIVATE_KEY=  RISK_ORACLE_PRIVATE_KEY=  AGENT_WALL
 TREASURY_ADDRESS=  CHITCHAIN_ADDRESS=  LLM_API_KEY=
 NEXT_PUBLIC_CHITCHAIN_ADDRESS=  NEXT_PUBLIC_API_URL=  NEXT_PUBLIC_EXPLORER=https://mstscan.com
 ```
-Never commit keys. Frontend → Vercel, backend → Railway.
+Never commit keys. Frontend → Vercel; backend, AI agent and PostgreSQL → Render (`render.yaml`, see DEPLOYMENT.md).
 
 ---
 
