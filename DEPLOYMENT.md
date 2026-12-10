@@ -174,5 +174,15 @@ curl https://chitchain-ai-agent.onrender.com/health       # model + llm configur
 render psql chitchain-db -c "SELECT count(*) FROM events;"   # DB smoke (needs IP allow-listed)
 ```
 
-Deploys: push to `migration/vercel-render` (previews + Render rebuild) or merge to `main` (production).
+Deploys: Vercel is Git-connected — pushing `migration/vercel-render` builds a preview, merging to
+`main` promotes production. Render services have `autoDeploy: yes` on the same branch, but the
+2026-12-11 docs push did **not** trigger Render deploys (the Render GitHub App appears not to have
+webhook access to this repo — an account-level grant only the owner can approve in GitHub/Render
+settings). Until that grant exists, deploy Render manually after pushing:
+
+```bash
+render deploys create srv-dcdg54h42hec73c10qp0   # backend — check `render deploys --help` for exact form
+render deploys create srv-dcdg5ru1egvs73absecg   # agent
+```
+
 `main` was intentionally not touched by the migration.
