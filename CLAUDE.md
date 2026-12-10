@@ -47,11 +47,11 @@ cd backend && npm run typecheck && npm test && npm run build
 npx hardhat test
 ```
 
-Local preview: the `frontend` launch config; `frontend/.env.local` points at the Railway backend and the live contract.
+Local preview: the `frontend` launch config; `frontend/.env.local` points at the Render backend (`https://chitchain-backend.onrender.com`) and the live contract.
 
 ## Deploy and git
 
-- Railway services: `backend`, `frontend`, `ai-agent`, `Postgres` in project `chitchain`. Deploy with `npx -y @railway/cli up --service <name> --detach` from that service's folder (`agent/` for `ai-agent`).
+- Production hosting: frontend on Vercel (project `chitchain-mst`, root directory `frontend`, https://chitchain-theta.vercel.app — not `chitchain.vercel.app`, which is a different app); backend, CrewAI agent and PostgreSQL on Render (spec: `render.yaml`, runbook: `DEPLOYMENT.md`). Deploy frontend with `vercel deploy --prod` from the repo root; Render services are `chitchain-backend` (`srv-dcdg54h42hec73c10qp0`), `chitchain-ai-agent` (`srv-dcdg5ru1egvs73absecg`) and `chitchain-db` (`dpg-dcdg4d68bjmc738p8h7g-a`) — deploy with `render deploys create <service-id>` until the Render GitHub App webhook grant exists. Set Render env vars with `scripts/render-env.sh` (values are never printed).
 - Commit locally with a clear message. The user pushes to GitHub themselves; give them the `git push origin main` command instead of pushing.
 - Never commit `.env*`, `agent/.venv`, private keys or API keys. Never print secrets in output.
 
