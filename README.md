@@ -474,5 +474,7 @@ Prototype on testnet. Chit funds are regulated under the Chit Funds Act, 1982; C
 Built by **Vallur Sree Vardhan** ([@vardhan23v](https://github.com/vardhan23v)) for the MST Blockchain × NEWRRO Buildathon 2026, MST Blockchain Track.
 
 - Live app: https://chitchain-theta.vercel.app
+- Backend API: https://chitchain-backend.onrender.com/health
+- AI agent: https://chitchain-ai-agent.onrender.com/health
 - Source: https://github.com/vardhan23v/chitchain
 - Specs: [ARCHITECTURE.md](ARCHITECTURE.md) · [INTERFACE.md](INTERFACE.md) · [DESIGN.md](DESIGN.md) · [API.md](API.md) · [DEPLOYMENT.md](DEPLOYMENT.md)
