@@ -5,9 +5,11 @@ services:
     name: chitchain-backend
     runtime: node
     region: ohio
-    # Always-on is mandatory: indexer, keeper, autopilot and the AI-bidding loop run inside this process.
-    # The free plan spins down on inactivity (outbound chain polling does not count as traffic).
-    plan: starter
+    # INTERIM FREE PLAN (account has no payment method yet; owner chose free tier 2026-12-11).
+    # WARNING: free services spin down after ~15 min without inbound HTTP — the indexer/keeper
+    # loops below pause until the next request wakes the instance. Upgrade to `starter` (always-on)
+    # by changing this one field and re-syncing the blueprint. See DEPLOYMENT.md.
+    plan: free
     rootDir: backend
     buildCommand: npm ci && npm run build
     # No --accept-data-loss: schema drift must fail the deploy instead of destroying production data.
@@ -74,9 +76,11 @@ services:
     name: chitchain-ai-agent
     runtime: python
     region: ohio
-    # CrewAI + LiteLLM reliably exceeds the 512 MB starter memory; the backend's 20 s client
-    # timeout also rules out a spin-down free instance (cold start alone is ~10 s+).
-    plan: standard
+    # INTERIM FREE PLAN (see backend note). WARNING: 512 MB may OOM under CrewAI load and free
+    # spin-down cold starts (~10 s+) blow the backend's 20 s evaluate timeout — both degrade to
+    # the deterministic fallback by design. Upgrade to `standard` (2 GB, always-on) when billing
+    # is enabled. See DEPLOYMENT.md.
+    plan: free
     rootDir: agent
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
@@ -93,6 +97,7 @@ services:
         sync: false
 databases:
   - name: chitchain-db
-    # Paid on purpose: Render free Postgres instances expire after 30 days.
-    plan: 0.5c-1g
+    # INTERIM FREE PLAN (see backend note). WARNING: free Postgres EXPIRES 30 days after creation
+    # (~2027-01-10) — upgrade to `0.5c-1g` before then or take regular pg_dumps (scripts/migrate-db.sh).
+    plan: free
     region: ohio
