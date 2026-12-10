@@ -4,6 +4,7 @@
 !.env.example
 
 # deps / builds
+.vercel/
 node_modules/
 .next/
 dist/
@@ -23,3 +24,5 @@ backend/data/*.db-*
 .DS_Store
 .vscode/
 .idea/
+.vercel
+.env*
