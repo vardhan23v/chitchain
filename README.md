@@ -57,6 +57,7 @@ Built in 24 h for **MST Blockchain × NEWRRO Buildathon 2026 — MST Blockchain 
 ## Live demo
 - App: https://chitchain-theta.vercel.app
 - Backend API: https://chitchain-backend.onrender.com/health
+- AI agent: https://chitchain-ai-agent.onrender.com/health
 - Demo video: `<link>`
 - Hosting: frontend on **Vercel**, backend, the CrewAI `ai-agent` service and PostgreSQL on **Render**. Infra-as-code and the full runbook (env inventory, paid-plan upgrade, DB restore, rollback) live in [DEPLOYMENT.md](DEPLOYMENT.md); the Render spec is [`render.yaml`](render.yaml).
 
@@ -232,7 +233,7 @@ There is no broker role. A real-world deployment would require registered chit o
 ## Architecture
 ![architecture](architecture.png)
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) (behaviour), [INTERFACE.md](INTERFACE.md) (contract ABI), [DESIGN.md](DESIGN.md) (UI) and [API.md](API.md) (REST).
+See [ARCHITECTURE.md](ARCHITECTURE.md) (behaviour), [INTERFACE.md](INTERFACE.md) (contract ABI), [DESIGN.md](DESIGN.md) (UI) and [API.md](API.md) (REST). Production hosting (Vercel frontend; Render backend, AI agent and PostgreSQL) is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ```
                   CHITCHAIN PLATFORM (website team)
@@ -277,6 +278,8 @@ deployments/  mstTestnet.json (address, deploy tx, block)
 backend/      Express + Prisma/PostgreSQL: indexer, keeper, risk engine, bidding agent, demo autopilot
 agent/        Python 3.12 + CrewAI + FastAPI: AI bidding crew (decides only; Node guards and executes)
 frontend/     Next.js 14 + Tailwind + shadcn/ui + framer-motion (motion primitives in components/motion/)
+render.yaml   Render Blueprint spec: backend (Node 22), AI agent (Python 3.12), PostgreSQL
+DEPLOYMENT.md production runbook: URLs, env inventory, paid-plan upgrade, DB restore, rollback
 CLAUDE.md     working rules for AI-assisted edits: folder map, house style, commands, deploy
 ```
 
@@ -472,4 +475,4 @@ Built by **Vallur Sree Vardhan** ([@vardhan23v](https://github.com/vardhan23v)) 
 
 - Live app: https://chitchain-theta.vercel.app
 - Source: https://github.com/vardhan23v/chitchain
-- Specs: [ARCHITECTURE.md](ARCHITECTURE.md) · [INTERFACE.md](INTERFACE.md) · [DESIGN.md](DESIGN.md) · [API.md](API.md)
+- Specs: [ARCHITECTURE.md](ARCHITECTURE.md) · [INTERFACE.md](INTERFACE.md) · [DESIGN.md](DESIGN.md) · [API.md](API.md) · [DEPLOYMENT.md](DEPLOYMENT.md)
