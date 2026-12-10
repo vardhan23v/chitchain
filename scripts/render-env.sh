@@ -32,7 +32,10 @@ sid = next((s["service"]["id"] for s in found if s["service"]["name"] == name), 
 if not sid:
     raise SystemExit(f"service not found by name: {name}")
 
-existing = {e["key"]: e["value"] for e in (call("GET", f"/services/{sid}/env-vars") or [])}
+existing = {}
+for e in (call("GET", f"/services/{sid}/env-vars") or []):
+    ev = e.get("envVar", e)  # GET wraps each var as {"envVar": {"key", "value"}, "cursor": ...}
+    existing[ev["key"]] = ev.get("value", "")
 for arg in __import__("sys").argv[1:]:
     k, _, v = arg.partition("=")
     if not k:

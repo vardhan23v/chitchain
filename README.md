@@ -1,10 +1,10 @@
 # ChitChain — the pot sits in a contract, not in anyone's account
 
 <p align="center">
-  <a href="https://frontend-production-d322.up.railway.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-Railway-7C3AED?logo=railway&amp;logoColor=white&amp;style=for-the-badge"></a>
-  <a href="https://backend-production-64738.up.railway.app/health"><img alt="Backend" src="https://img.shields.io/badge/backend-health-16A34A?logo=express&amp;logoColor=white&amp;style=for-the-badge"></a>
-  <a href="https://ai-agent-production-fef8.up.railway.app/health"><img alt="AI agent" src="https://img.shields.io/badge/AI%20agent-health-8B7CF6?logo=fastapi&amp;logoColor=white&amp;style=for-the-badge"></a>
-  <a href="https://railway.app"><img alt="Hosted on Railway" src="https://img.shields.io/badge/hosted%20on-Railway-0B0D0E?logo=railway&amp;logoColor=white&amp;style=for-the-badge"></a>
+  <a href="https://chitchain-theta.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-Vercel-7C3AED?logo=vercel&amp;logoColor=white&amp;style=for-the-badge"></a>
+  <a href="https://chitchain-backend.onrender.com/health"><img alt="Backend" src="https://img.shields.io/badge/backend-health-16A34A?logo=express&amp;logoColor=white&amp;style=for-the-badge"></a>
+  <a href="https://chitchain-ai-agent.onrender.com/health"><img alt="AI agent" src="https://img.shields.io/badge/AI%20agent-health-8B7CF6?logo=fastapi&amp;logoColor=white&amp;style=for-the-badge"></a>
+  <a href="https://render.com"><img alt="Hosted on Render" src="https://img.shields.io/badge/hosted%20on-Render-0B0D0E?logo=render&amp;logoColor=white&amp;style=for-the-badge"></a>
 </p>
 <p align="center">
   <a href="https://testnet.mstscan.com"><img alt="MST Testnet" src="https://img.shields.io/badge/MST%20Testnet-chain%2091562037-C0392B?style=for-the-badge"></a>
@@ -29,7 +29,7 @@
 <p align="center">
   <a href="backend/src"><img alt="Express" src="https://img.shields.io/badge/Express-API-000000?logo=express&amp;logoColor=white&amp;style=for-the-badge"></a>
   <a href="backend/prisma/schema.prisma"><img alt="Prisma" src="https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma&amp;logoColor=white&amp;style=for-the-badge"></a>
-  <a href="backend/prisma/schema.prisma"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Railway-4169E1?logo=postgresql&amp;logoColor=white&amp;style=for-the-badge"></a>
+  <a href="backend/prisma/schema.prisma"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-Render-4169E1?logo=postgresql&amp;logoColor=white&amp;style=for-the-badge"></a>
   <a href="agent"><img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&amp;logoColor=white&amp;style=for-the-badge"></a>
   <a href="agent/main.py"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-agent%20service-009688?logo=fastapi&amp;logoColor=white&amp;style=for-the-badge"></a>
   <a href="agent"><img alt="CrewAI" src="https://img.shields.io/badge/CrewAI-bidding%20crew-FF5A50?style=for-the-badge"></a>
@@ -55,10 +55,11 @@ MST is an EVM-compatible chain with a public testnet, a faucet, a Blockscout exp
 Built in 24 h for **MST Blockchain × NEWRRO Buildathon 2026 — MST Blockchain Track**.
 
 ## Live demo
-- App: https://frontend-production-d322.up.railway.app
-- Backend API: https://backend-production-64738.up.railway.app/health
+- App: https://chitchain-theta.vercel.app
+- Backend API: https://chitchain-backend.onrender.com/health
+- AI agent: https://chitchain-ai-agent.onrender.com/health
 - Demo video: `<link>`
-- Hosting: frontend, backend, the CrewAI `ai-agent` service and PostgreSQL all run on **Railway** (deployed with the Railway CLI, no GitHub integration).
+- Hosting: frontend on **Vercel**, backend, the CrewAI `ai-agent` service and PostgreSQL on **Render**. Infra-as-code and the full runbook (env inventory, paid-plan upgrade, DB restore, rollback) live in [DEPLOYMENT.md](DEPLOYMENT.md); the Render spec is [`render.yaml`](render.yaml).
 
 ## MST Blockchain integration
 - Network: **MST Testnet** (chain ID `91562037`, RPC `https://testnetrpc.mstblockchain.com`)
@@ -232,7 +233,7 @@ There is no broker role. A real-world deployment would require registered chit o
 ## Architecture
 ![architecture](architecture.png)
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) (behaviour), [INTERFACE.md](INTERFACE.md) (contract ABI), [DESIGN.md](DESIGN.md) (UI) and [API.md](API.md) (REST).
+See [ARCHITECTURE.md](ARCHITECTURE.md) (behaviour), [INTERFACE.md](INTERFACE.md) (contract ABI), [DESIGN.md](DESIGN.md) (UI) and [API.md](API.md) (REST). Production hosting (Vercel frontend; Render backend, AI agent and PostgreSQL) is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ```
                   CHITCHAIN PLATFORM (website team)
@@ -277,6 +278,8 @@ deployments/  mstTestnet.json (address, deploy tx, block)
 backend/      Express + Prisma/PostgreSQL: indexer, keeper, risk engine, bidding agent, demo autopilot
 agent/        Python 3.12 + CrewAI + FastAPI: AI bidding crew (decides only; Node guards and executes)
 frontend/     Next.js 14 + Tailwind + shadcn/ui + framer-motion (motion primitives in components/motion/)
+render.yaml   Render Blueprint spec: backend (Node 22), AI agent (Python 3.12), PostgreSQL
+DEPLOYMENT.md production runbook: URLs, env inventory, paid-plan upgrade, DB restore, rollback
 CLAUDE.md     working rules for AI-assisted edits: folder map, house style, commands, deploy
 ```
 
@@ -306,7 +309,7 @@ keeper ── settleRound ──► chain          agent ── placeBid ──�
 
 Design choices:
 - **Idempotent ingestion.** The indexer polls `queryFilter` from `last_block + 1` in ≤ 2,000-block chunks and inserts with `createMany({ skipDuplicates: true })` in one transaction, so restarts never duplicate feed items.
-- **Schema as code.** Tables are created from the Prisma schema at boot (`prisma db push` in `npm start`), so a fresh Railway Postgres works with zero manual steps. Migrations (`prisma migrate`) are the next step once the schema stabilises.
+- **Schema as code.** Tables are created from the Prisma schema at boot (`prisma db push` in `npm start`), so a fresh Postgres (local, Render) works with zero manual steps. Migrations (`prisma migrate`) are the next step once the schema stabilises.
 - **Rebuildable.** Drop the database and the feed rebuilds from `START_BLOCK`. When `CHITCHAIN_ADDRESS` changes (a redeploy), the indexer wipes the chain-derived tables itself and re-indexes, so circle ids never collide across contracts. Only agent mandates and logs are backend-native state.
 - **Wei stays a string.** Amounts are stored as decimal strings and converted to `bigint` at the code edge, never as floats.
 
@@ -341,7 +344,7 @@ Env vars (`.env` at the repo root; never committed):
 | `AGENT_WALLET_KEYS` | 5 comma-separated keys for custodial demo members A–E |
 | `TREASURY_ADDRESS` | receives leftover reserve at circle completion |
 | `CHITCHAIN_ADDRESS`, `START_BLOCK` | from `deployments/mstTestnet.json` |
-| `DATABASE_URL` | PostgreSQL connection string (Railway injects `${{Postgres.DATABASE_URL}}`) |
+| `DATABASE_URL` | PostgreSQL connection string (on Render, the internal URL of `chitchain-db`; see `render.yaml`) |
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | any OpenAI-compatible chat API; blank → template fallback |
 | `NEXT_PUBLIC_*` | frontend: contract address, chain id 91562037, RPC, API URL, explorer |
 
@@ -393,7 +396,7 @@ An autonomous bidding agent (v4) watches one auction for one custodial demo wall
 
 **Demo mode.** With `demoMode` on, 25 s after activation (while bidding is open and once per round) another eligible custodial demo wallet places a **real** small bid on testnet (best + 2 % of pot, capped at 10 % of pot). It appears as "Demo rival (wallet C) bid 0.20 MST" with `simulated: false`, so the WAIT → new bid → BID story happens on-chain.
 
-**Env.** Backend: `AI_AGENT_URL` (URL of the `ai-agent` Railway service; empty → deterministic fallback only). Agent service (`agent/`): `GROQ_API_KEY`, `CHITCHAIN_API_URL`, `MODEL` (default `groq/qwen/qwen3.8-27b` via LiteLLM), `PORT`. Local run: `cd agent && python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt && GROQ_API_KEY=… CHITCHAIN_API_URL=http://localhost:4000 .venv/bin/uvicorn main:app --port 8000`.
+**Env.** Backend: `AI_AGENT_URL` (URL of the `chitchain-ai-agent` Render service; empty → deterministic fallback only). Agent service (`agent/`): `GROQ_API_KEY`, `CHITCHAIN_API_URL`, `MODEL` (default `groq/qwen/qwen3.8-27b` via LiteLLM), `PORT`. Local run: `cd agent && python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt && GROQ_API_KEY=… CHITCHAIN_API_URL=http://localhost:4000 .venv/bin/uvicorn main:app --port 8000`.
 
 ### Live proof (circle #8, round 1, MST testnet, 2026-09-29)
 
@@ -470,6 +473,8 @@ Prototype on testnet. Chit funds are regulated under the Chit Funds Act, 1982; C
 
 Built by **Vallur Sree Vardhan** ([@vardhan23v](https://github.com/vardhan23v)) for the MST Blockchain × NEWRRO Buildathon 2026, MST Blockchain Track.
 
-- Live app: https://frontend-production-d322.up.railway.app
+- Live app: https://chitchain-theta.vercel.app
+- Backend API: https://chitchain-backend.onrender.com/health
+- AI agent: https://chitchain-ai-agent.onrender.com/health
 - Source: https://github.com/vardhan23v/chitchain
-- Specs: [ARCHITECTURE.md](ARCHITECTURE.md) · [INTERFACE.md](INTERFACE.md) · [DESIGN.md](DESIGN.md) · [API.md](API.md)
+- Specs: [ARCHITECTURE.md](ARCHITECTURE.md) · [INTERFACE.md](INTERFACE.md) · [DESIGN.md](DESIGN.md) · [API.md](API.md) · [DEPLOYMENT.md](DEPLOYMENT.md)
