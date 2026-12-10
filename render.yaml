@@ -11,7 +11,9 @@ services:
     # by changing this one field and re-syncing the blueprint. See DEPLOYMENT.md.
     plan: free
     rootDir: backend
-    buildCommand: npm ci && npm run build
+    # --include=dev is load-bearing: NODE_ENV=production would otherwise make npm omit
+    # typescript/@types/node and the build fails with TS2688.
+    buildCommand: NODE_ENV=development npm ci --include=dev && npm run build
     # No --accept-data-loss: schema drift must fail the deploy instead of destroying production data.
     startCommand: npx prisma db push --skip-generate && node dist/index.js
     healthCheckPath: /health
