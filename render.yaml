@@ -1,0 +1,98 @@
+# ChitChain on Render (Blueprint). The frontend lives on Vercel — see DEPLOYMENT.md.
+# Secrets are `sync: false` (set via the Render API/CLI, never committed); SESSION_SECRET is generated once.
+services:
+  - type: web
+    name: chitchain-backend
+    runtime: node
+    region: ohio
+    # Always-on is mandatory: indexer, keeper, autopilot and the AI-bidding loop run inside this process.
+    # The free plan spins down on inactivity (outbound chain polling does not count as traffic).
+    plan: starter
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    # No --accept-data-loss: schema drift must fail the deploy instead of destroying production data.
+    startCommand: npx prisma db push --skip-generate && node dist/index.js
+    healthCheckPath: /health
+    # Exactly one instance: a second indexer/keeper would double-submit settlement transactions.
+    numInstances: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MST_RPC_URL
+        value: https://testnetrpc.mstblockchain.com
+      - key: MST_CHAIN_ID
+        value: "91562037"
+      - key: CHITCHAIN_ADDRESS
+        value: "0x4096bDd55345CD98b4168d70A8595E544eEDCBFd"
+      - key: TREASURY_ADDRESS
+        value: "0xBA42c0f43BA244Fd9F0Bc3D196AC560E4336fa69"
+      - key: START_BLOCK
+        value: "5802569"
+      - key: EXPLORER
+        value: https://testnet.mstscan.com
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: LLM_MODEL
+        value: gemini-2.0-flash
+      - key: SESSION_TTL_SEC
+        value: "86400"
+      - key: NONCE_TTL_SEC
+        value: "300"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chitchain-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      # Set after provisioning via the Render API (scripts/render-env.sh): the Vercel production
+      # origin, the agent URL, and the secrets recovered from the old Railway project.
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: AI_AGENT_URL
+        sync: false
+      - key: DEPLOYER_PRIVATE_KEY
+        sync: false
+      - key: KEEPER_PRIVATE_KEY
+        sync: false
+      - key: RISK_ORACLE_PRIVATE_KEY
+        sync: false
+      - key: AGENT_WALLET_KEYS
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: PLATFORM_ADMIN_ADDRESSES
+        sync: false
+      - key: AUTH_DOMAIN
+        sync: false
+      - key: ADMIN_LOGIN_USER
+        sync: false
+      - key: ADMIN_LOGIN_PASSWORD_HASH
+        sync: false
+  - type: web
+    name: chitchain-ai-agent
+    runtime: python
+    region: ohio
+    # CrewAI + LiteLLM reliably exceeds the 512 MB starter memory; the backend's 20 s client
+    # timeout also rules out a spin-down free instance (cold start alone is ~10 s+).
+    plan: standard
+    rootDir: agent
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    numInstances: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: MODEL
+        value: groq/qwen/qwen3.8-27b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CHITCHAIN_API_URL
+        sync: false
+databases:
+  - name: chitchain-db
+    # Paid on purpose: Render free Postgres instances expire after 30 days.
+    plan: 0.5c-1g
+    region: ohio
