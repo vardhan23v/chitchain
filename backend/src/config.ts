@@ -60,6 +60,11 @@ const schema = z.object({
 
   PORT: intWithDefault(4000),
   FRONTEND_ORIGIN: z.string().default("http://localhost:3000"),
+  // extra exact CORS origins (comma-separated), e.g. a custom domain next to the Vercel production URL
+  CORS_EXTRA_ORIGINS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean)),
   // PostgreSQL connection string, e.g. postgres://user:pass@host:5432/dbname (append ?sslmode=require for TLS hosts)
   DATABASE_URL: z.string().trim().min(1, "required — postgres://user:pass@host:5432/dbname"),
 
